@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from manim.typing import MatrixMN
 
 from ..utils import opengl
+from ..utils.iterables import resize_with_interpolation
 from ..utils.space_ops import cross2d, earclip_triangulation
 from .shader import Shader
 
@@ -85,11 +86,12 @@ def render_mobject_fills_with_matrix(
         mobject_triangulation = triangulate_mobject(submob)
         end_offset = write_offset + mobject_triangulation.shape[0]
         attributes[write_offset:end_offset] = mobject_triangulation
-        attributes["in_color"][write_offset:end_offset] = np.repeat(
-            submob.fill_rgba,
-            mobject_triangulation.shape[0],
-            axis=0,
+        fill_rgba = resize_with_interpolation(
+            submob.fill_rgba, len(submob.points)
         )
+        attributes["in_color"][write_offset:end_offset] = fill_rgba[
+            submob.triangulation_point_indices
+        ]
         write_offset = end_offset
 
     fill_shader = Shader(renderer.context, name="vectorized_mobject_fill")
@@ -165,15 +167,15 @@ def triangulate_mobject(mob: OpenGLVMobject) -> np.ndarray:
     concave_triangle_indices = np.reshape(bezier_triangle_indices[concave_parts], (-1))
     convex_triangle_indices = np.reshape(bezier_triangle_indices[convex_parts], (-1))
 
-    points = points[
-        np.hstack(
-            [
-                concave_triangle_indices,
-                convex_triangle_indices,
-                inner_tri_indices,
-            ],
-        )
-    ]
+    all_point_indices = np.hstack(
+        [
+            concave_triangle_indices,
+            convex_triangle_indices,
+            inner_tri_indices,
+        ],
+    )
+    mob.triangulation_point_indices = all_point_indices
+    points = points[all_point_indices]
     texture_coords = np.tile(
         [
             [0.0, 0.0],
