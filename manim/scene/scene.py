@@ -529,8 +529,16 @@ class Scene:
             # scene gets added to the scene
             mob = animation.mobject
             if mob is not None and mob not in curr_mobjects:
-                self.add(mob)
-                curr_mobjects += mob.get_family()  # type: ignore[arg-type]
+                # Only add the mobject if none of its family members are
+                # already in the scene. If submobjects of mob are already
+                # present (e.g. a temporary VGroup wrapping existing scene
+                # objects), adding mob would call restructure_mobjects and
+                # dissolve the existing scene hierarchy, causing parent
+                # mobjects (like axis lines) to disappear from the scene.
+                mob_family = mob.get_family()
+                if not any(m in curr_mobjects for m in mob_family):
+                    self.add(mob)
+                    curr_mobjects += mob_family  # type: ignore[arg-type]
 
     def remove(self, *mobjects: Mobject) -> Self:
         """
