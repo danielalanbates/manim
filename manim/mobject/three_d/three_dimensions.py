@@ -366,6 +366,10 @@ class Sphere(Surface):
         The range of the ``u`` variable: ``(u_min, u_max)``.
     v_range
         The range of the ``v`` variable: ``(v_min, v_max)``.
+    color
+        The color of the :class:`Sphere`.
+    colour
+        British spelling for color.
 
     Examples
     --------
@@ -381,15 +385,13 @@ class Sphere(Surface):
                     radius=1,
                     resolution=(20, 20),
                     u_range=[0.001, PI - 0.001],
-                    v_range=[0, TAU]
+                    v_range=[0, TAU],
+                    color=RED
                 )
-                sphere1.set_color(RED)
                 self.add(sphere1)
-                sphere2 = Sphere(center=(-1, -3, 0), radius=2, resolution=(18, 18))
-                sphere2.set_color(GREEN)
+                sphere2 = Sphere(center=(-1, -3, 0), radius=2, resolution=(18, 18), color=GREEN)
                 self.add(sphere2)
-                sphere3 = Sphere(center=(-1, 2, 0), radius=2, resolution=(16, 16))
-                sphere3.set_color(BLUE)
+                sphere3 = Sphere(center=(-1, 2, 0), radius=2, resolution=(16, 16), color=BLUE)
                 self.add(sphere3)
     """
 
@@ -400,6 +402,8 @@ class Sphere(Surface):
         resolution: int | Sequence[int] | None = None,
         u_range: tuple[float, float] = (0, TAU),
         v_range: tuple[float, float] = (0, PI),
+        color: ParsableManimColor | None = None,
+        colour: ParsableManimColor | None = None,
         **kwargs: Any,
     ) -> None:
         if config.renderer == RendererType.OPENGL:
@@ -422,6 +426,14 @@ class Sphere(Surface):
         )
 
         self.shift(center)
+
+        # Handle color parameter (support both American and British spelling)
+        if colour is not None and color is not None:
+            raise ValueError("Cannot specify both 'color' and 'colour'")
+
+        color_to_set = color if color is not None else colour
+        if color_to_set is not None:
+            self.set_color(color_to_set)
 
     def func(self, u: float, v: float) -> Point3D:
         """The z values defining the :class:`Sphere` being plotted.
@@ -606,6 +618,10 @@ class Cone(Surface):
         The radius at the apex.
     checkerboard_colors
         Show checkerboard grid texture on the cone.
+    color
+        The color of the :class:`Cone`.
+    colour
+        British spelling for color.
 
     Examples
     --------
@@ -615,7 +631,7 @@ class Cone(Surface):
         class ExampleCone(ThreeDScene):
             def construct(self):
                 axes = ThreeDAxes()
-                cone = Cone(direction=X_AXIS+Y_AXIS+2*Z_AXIS, resolution=8)
+                cone = Cone(direction=X_AXIS+Y_AXIS+2*Z_AXIS, resolution=8, color=RED)
                 self.set_camera_orientation(phi=5*PI/11, theta=PI/9)
                 self.add(axes, cone)
     """
@@ -629,6 +645,8 @@ class Cone(Surface):
         v_range: tuple[float, float] = (0, TAU),
         u_min: float = 0,
         checkerboard_colors: Iterable[ParsableManimColor] | Literal[False] = False,
+        color: ParsableManimColor | None = None,
+        colour: ParsableManimColor | None = None,
         **kwargs: Any,
     ) -> None:
         self.direction = np.array(direction)
@@ -657,6 +675,14 @@ class Cone(Surface):
             self.add(self.base_circle)
 
         self._rotate_to_direction()
+
+        # Handle color parameter (support both American and British spelling)
+        if colour is not None and color is not None:
+            raise ValueError("Cannot specify both 'color' and 'colour'")
+
+        color_to_set = color if color is not None else colour
+        if color_to_set is not None:
+            self.set_color(color_to_set)
 
     def func(self, u: float, v: float) -> Point3D:
         """Converts from spherical coordinates to cartesian.
@@ -768,6 +794,10 @@ class Cylinder(Surface):
     resolution
         The number of samples taken of the :class:`Cylinder`. A tuple can be used
         to define different resolutions for ``u`` and ``v`` respectively.
+    color
+        The color of the :class:`Cylinder`.
+    colour
+        British spelling for color.
 
     Examples
     --------
@@ -777,7 +807,7 @@ class Cylinder(Surface):
         class ExampleCylinder(ThreeDScene):
             def construct(self):
                 axes = ThreeDAxes()
-                cylinder = Cylinder(radius=2, height=3)
+                cylinder = Cylinder(radius=2, height=3, color=BLUE)
                 self.set_camera_orientation(phi=75 * DEGREES, theta=30 * DEGREES)
                 self.add(axes, cylinder)
     """
@@ -790,6 +820,8 @@ class Cylinder(Surface):
         v_range: tuple[float, float] = (0, TAU),
         show_ends: bool = True,
         resolution: int | tuple[int, int] = (24, 24),
+        color: ParsableManimColor | None = None,
+        colour: ParsableManimColor | None = None,
         **kwargs: Any,
     ) -> None:
         self._height = height
@@ -806,6 +838,14 @@ class Cylinder(Surface):
         self._current_phi = 0
         self._current_theta = 0
         self.set_direction(direction)
+
+        # Handle color parameter (support both American and British spelling)
+        if colour is not None and color is not None:
+            raise ValueError("Cannot specify both 'color' and 'colour'")
+
+        color_to_set = color if color is not None else colour
+        if color_to_set is not None:
+            self.set_color(color_to_set)
 
     def func(self, u: float, v: float) -> np.ndarray:
         """Converts from cylindrical coordinates to cartesian.
@@ -1243,6 +1283,10 @@ class Torus(Surface):
     resolution
         The number of samples taken of the :class:`Torus`. A tuple can be
         used to define different resolutions for ``u`` and ``v`` respectively.
+    color
+        The color of the :class:`Torus`.
+    colour
+        British spelling for color.
 
     Examples
     --------
@@ -1252,7 +1296,7 @@ class Torus(Surface):
         class ExampleTorus(ThreeDScene):
             def construct(self):
                 axes = ThreeDAxes()
-                torus = Torus()
+                torus = Torus(color=PURPLE)
                 self.set_camera_orientation(phi=75 * DEGREES, theta=30 * DEGREES)
                 self.add(axes, torus)
     """
@@ -1264,6 +1308,8 @@ class Torus(Surface):
         u_range: tuple[float, float] = (0, TAU),
         v_range: tuple[float, float] = (0, TAU),
         resolution: int | tuple[int, int] | None = None,
+        color: ParsableManimColor | None = None,
+        colour: ParsableManimColor | None = None,
         **kwargs: Any,
     ) -> None:
         if config.renderer == RendererType.OPENGL:
@@ -1282,6 +1328,14 @@ class Torus(Surface):
             resolution=resolution,
             **kwargs,
         )
+
+        # Handle color parameter (support both American and British spelling)
+        if colour is not None and color is not None:
+            raise ValueError("Cannot specify both 'color' and 'colour'")
+
+        color_to_set = color if color is not None else colour
+        if color_to_set is not None:
+            self.set_color(color_to_set)
 
     def func(self, u: float, v: float) -> Point3D:
         """The z values defining the :class:`Torus` being plotted.
