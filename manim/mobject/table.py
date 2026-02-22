@@ -889,6 +889,85 @@ class Table(VGroup):
         entry.background_rectangle = bg_cell
         return self
 
+    def get_highlighted_row(
+        self,
+        row: int = 1,
+        color: ParsableManimColor = PURE_YELLOW,
+        **kwargs,
+    ) -> BackgroundRectangle:
+        """Returns a :class:`~.BackgroundRectangle` of the specified row.
+
+        Parameters
+        ----------
+        row
+            The index of the row to highlight. ``1`` being the topmost row.
+        color
+            The color used to highlight the row.
+        kwargs
+            Additional arguments to be passed to :class:`~.BackgroundRectangle`.
+
+        Examples
+        --------
+
+        .. manim:: GetHighlightedRowExample
+            :save_last_frame:
+
+            class GetHighlightedRowExample(Scene):
+                def construct(self):
+                    table = Table(
+                        [["First", "Second"],
+                        ["Third","Fourth"]],
+                        row_labels=[Text("R1"), Text("R2")],
+                        col_labels=[Text("C1"), Text("C2")])
+                    highlight = table.get_highlighted_row(1, color=GREEN)
+                    table.add_to_back(highlight)
+                    self.add(table)
+        """
+        row_group = self.get_rows()[row - 1]
+        bg_row = BackgroundRectangle(row_group, color=ManimColor(color), **kwargs)
+        return bg_row
+
+    def add_highlighted_row(
+        self,
+        row: int = 1,
+        color: ParsableManimColor = PURE_YELLOW,
+        **kwargs,
+    ) -> "Table":
+        """Highlights one row at a specific position on the table by adding a
+        :class:`~.BackgroundRectangle`.
+
+        The highlight is added as a submobject of the table, so it will
+        automatically follow the table when the table is moved or animated.
+
+        Parameters
+        ----------
+        row
+            The index of the row to highlight. ``1`` being the topmost row.
+        color
+            The color used to highlight the row.
+        kwargs
+            Additional arguments to be passed to :class:`~.BackgroundRectangle`.
+
+        Examples
+        --------
+
+        .. manim:: AddHighlightedRowExample
+            :save_last_frame:
+
+            class AddHighlightedRowExample(Scene):
+                def construct(self):
+                    table = Table(
+                        [["First", "Second"],
+                        ["Third","Fourth"]],
+                        row_labels=[Text("R1"), Text("R2")],
+                        col_labels=[Text("C1"), Text("C2")])
+                    table.add_highlighted_row(1, color=GREEN)
+                    self.add(table)
+        """
+        bg_row = self.get_highlighted_row(row, color=ManimColor(color), **kwargs)
+        self.add_to_back(bg_row)
+        return self
+
     def create(
         self,
         lag_ratio: float = 1,
