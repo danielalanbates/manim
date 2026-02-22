@@ -137,9 +137,18 @@ class Code(VMobject, metaclass=ConvertToOpenGL):
         super().__init__()
 
         if code_file is not None:
-            code_file = Path(code_file)
-            code_string = code_file.read_text(encoding="utf-8")
-            lexer = guess_lexer_for_filename(code_file.name, code_string)
+            code_file_path = Path(code_file)
+            # If code_file is not an actual file, treat it as code string
+            if code_file_path.is_file():
+                code_string = code_file_path.read_text(encoding="utf-8")
+                lexer = guess_lexer_for_filename(code_file_path.name, code_string)
+            else:
+                # Treat as code string
+                code_string = str(code_file)
+                if language is not None:
+                    lexer = get_lexer_by_name(language)
+                else:
+                    lexer = guess_lexer(code_string)
         elif code_string is not None:
             if language is not None:
                 lexer = get_lexer_by_name(language)

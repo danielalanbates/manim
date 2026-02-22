@@ -60,3 +60,20 @@ print(var)
             )
         except ValueError as e:
             pytest.fail(f"Code initialization failed for style {style} with error: {e}")
+
+
+def test_code_initialization_from_positional_string():
+    """Test that code can be passed as the first positional argument (issue #2355)."""
+    # Single-line code as first positional argument
+    rendered_code = Code('sorted(iterable, key=None, reverse=False)')
+    assert len(rendered_code.code_lines) == 1
+    assert len(rendered_code.line_numbers) == 1
+
+    # Multi-line code as first positional argument
+    code_string = """def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)"""
+    rendered_code = Code(code_string)
+    assert len(rendered_code.code_lines) == 4
+    assert len(rendered_code.line_numbers) == 4
