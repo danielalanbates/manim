@@ -709,8 +709,8 @@ class SceneFileWriter:
                 if packet.dts is None:
                     continue
 
-                packet.dts = None  # This seems to be needed, as dts from consecutive
-                # files may not be monotically increasing, so we let libav compute it.
+                packet.dts = None  # This seems to be needed, as dts/pts from consecutive
+                packet.pts = None  # files may not be monotonically increasing, so we let libav compute them.
 
                 # We need to assign the packet to the new stream.
                 packet.stream = output_stream
